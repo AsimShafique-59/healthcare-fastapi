@@ -5,3 +5,10 @@ python-dotenv
 requests
 streamlit
 langchain-groq
+python-multipart
+faiss-cpu
+fastembed
+faster-whisper
+pypdf
+pytesseract
+Pillow
