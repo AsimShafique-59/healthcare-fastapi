@@ -4,5 +4,4 @@ pydantic
 python-dotenv
 requests
 streamlit
-langchain-google-genai
-google-generativeai
+langchain-groq

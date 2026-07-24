@@ -5,17 +5,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
 
 # 👇 Import prompts from separate file
 from prompts import SYSTEM_PROMPT, FEW_SHOTS, REFINER_PROMPT_TEMPLATE
 
 # -------- ENV --------
 load_dotenv()
-api_key = os.getenv("GOOGLE_API_KEY")
+api_key = os.getenv("GROQ_API_KEY")
 if not api_key:
-    raise RuntimeError("GOOGLE_API_KEY missing in environment")
-os.environ["GOOGLE_API_KEY"] = api_key  # make sure SDK sees it
+    raise RuntimeError("GROQ_API_KEY missing in environment")
+os.environ["GROQ_API_KEY"] = api_key  # make sure SDK sees it
 
 # -------- LOGIC --------
 def build_prompt_from_history(history: List[dict], last_user_override: str | None = None) -> str:
@@ -51,7 +51,7 @@ def _compact_text_history(history: List[dict]) -> str:
 def refine_query(history: List[dict], user_question: str, model_name: str) -> Tuple[str, bool, Optional[str]]:
     """Returns (refined_text, off_topic_flag, error_message)."""
     try:
-        refiner = ChatGoogleGenerativeAI(model=model_name, temperature=0.0)
+        refiner = ChatGroq(model=model_name, temperature=0.0)
         prompt = REFINER_PROMPT_TEMPLATE.format(
             history=_compact_text_history(history),
             question=user_question
@@ -75,7 +75,7 @@ def refine_query(history: List[dict], user_question: str, model_name: str) -> Tu
         return user_question, False, f"{e}"
 
 def _get_llm(model: str, temperature: float):
-    return ChatGoogleGenerativeAI(model=model, temperature=temperature)
+    return ChatGroq(model=model, temperature=temperature)
 
 # ---- RAG hook (stub) ----
 def retrieve_context(refined_query: str) -> str:
@@ -114,7 +114,7 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     history: List[Message]
     user_input: str
-    model: str = "gemini-2.5-flash-lite"
+    model: str = "llama-3.3-70b-versatile"
     temperature: float = 0.2
     use_refine: bool = True
 
